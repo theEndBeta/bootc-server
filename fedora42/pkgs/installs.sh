@@ -15,9 +15,6 @@ pkgs_str=$(jq -r '.remove | flatten | @sh' "${pkg_file}")
 declare -a pkgs="($pkgs_str)"
 dnf -y remove "${pkgs[@]}"
 
-# This is just a large and uneeded binary
-rm /usr/bin/wezterm-gui
-
 # eza isn't in repositories
 curl -sSL "https://github.com/eza-community/eza/releases/download/${EZA_VERSION}/eza_x86_64-unknown-linux-gnu.tar.gz" |
   tar -xz -C /usr/local/bin &&
