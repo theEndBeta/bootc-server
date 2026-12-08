@@ -42,21 +42,25 @@ jobs:
         uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Pull latest upstream
-        working-directory: fedora42
         run: |
           podman pull "quay.io/fedora/fedora-bootc:${FEDORA_VERSION}"
 
       - name: Build image
+        working-directory: fedora42
         run: |
           set -eu
 
-          tag=${{ steps.vars.outputs.tag }}
+          tag="${{ steps.vars.outputs.tag }}"
+          echo "${APP}"
+          echo "${{env.APP}}"
+          echo "${tag}"
+          echo "${{steps.vars.outputs.tag}}"
 
           podman build . \
             --pull=newer \
             -f Containerfile \
             --build-arg fedora_version=${ FEDORA_VERSION } \
-            -t ${APP}:${tag} \
+            -t "${APP}:${tag}" \
             --label "org.opencontainers.image.source=${FORGEJO_SERVER_URL}/${FORGEJO_REPOSITORY}"
             
           podman images --format '{{.Repository}}:{{.Tag}} {{.Size}}'
@@ -79,6 +83,7 @@ jobs:
             | podman login -u "jwt" --password-stdin "${FORGEJO_SERVER_URL}"
 
       - name: Push image
+        working-directory: fedora42
         if: contains(fromJSON('["push", "schedule"]'), forgejo.event_name)
         run: |
           set -eu
