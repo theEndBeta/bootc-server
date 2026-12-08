@@ -54,11 +54,13 @@ jobs:
 
           tag="${FEDORA_VERSION}-${FORGEJO_REF_NAME//\//-}"
 
+          printf '%s' '${{ steps.vars.outputs.tag }}' \
+
           podman build . \
             --pull=newer \
             -f Containerfile \
             --build-arg fedora_version=${ FEDORA_VERSION } \
-            -t "${APP}:${{ steps.vars.outputs.tag }}" \
+            -t ${APP}:${{ steps.vars.outputs.tag }} \
             --label "org.opencontainers.image.source=${FORGEJO_SERVER_URL}/${FORGEJO_REPOSITORY}"
             
           podman images --format '{{.Repository}}:{{.Tag}} {{.Size}}'
@@ -89,9 +91,9 @@ jobs:
           image="$registry/$app"
           tag=${{ steps.vars.outputs.tag }}
 
-          podman tag "$APP:$tag" "$image:$tag" "$image:$tag-${{ steps.vars.outputs.tstamp }}"
+          podman tag "$APP:$tag" "$image:$tag" $image:$tag-${{ steps.vars.outputs.tstamp }}
           podman push "$image:$tag"
-          podman push "$image:$tag-${{ steps.vars.outputs.tstamp }}"
+          podman push $image:$tag-${{ steps.vars.outputs.tstamp }}
 
           if [ "$FORGEJO_REF_NAME" = "main" ]; then
             podman tag "$APP:$tag" "$image:latest"
