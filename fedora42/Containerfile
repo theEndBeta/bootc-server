@@ -11,8 +11,6 @@ RUN --mount=type=cache,id=cachednf,target="/var/cache/libdnf5" \
 
 COPY --chmod=0644 ./pkgs/packages.json /usr/local/share/bootc/packages.json
 COPY --chmod=0770 ./pkgs/installs.sh /usr/local/share/bootc/installs.sh
-ARG eza_version="v0.23.4"
-ENV EZA_VERSION=${eza_version}
 RUN --mount=type=cache,id=cachednf,target="/var/cache/libdnf5" \
     --mount=type=cache,id=libdnf,target="/var/lib/dnf" \
     --mount=type=cache,id=rundnf,target="/run/dnf" \
