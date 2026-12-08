@@ -58,7 +58,7 @@ jobs:
             --pull=newer \
             -f Containerfile \
             --build-arg fedora_version=${ FEDORA_VERSION } \
-            -t "${APP}:${{steps.vars.outputs.tag}}" \
+            -t "${APP}:${{ steps.vars.outputs.tag }}" \
             --label "org.opencontainers.image.source=${FORGEJO_SERVER_URL}/${FORGEJO_REPOSITORY}"
             
           podman images --format '{{.Repository}}:{{.Tag}} {{.Size}}'
@@ -87,7 +87,7 @@ jobs:
 
           registry="${FORGEJO_SERVER_URL#https://}"
           image="$registry/$app"
-          tag=${{steps.vars.outputs.tag}}
+          tag=${{ steps.vars.outputs.tag }}
 
           podman tag "$APP:$tag" "$image:$tag" "$image:$tag-${{ steps.vars.outputs.tstamp }}"
           podman push "$image:$tag"
