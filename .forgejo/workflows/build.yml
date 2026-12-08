@@ -1,0 +1,100 @@
+name: Build and push image
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ../../fedora42/Containerfile
+      - ../../fedora42/system/*
+      - ../../fedora42/systemd/*
+      - ../../fedora42/scripts/*
+      - ../../fedora42/pkgs/*
+    tags: ["v*"]
+  schedule:
+    - cron: "10 23 * * *"
+      timezone: America/New_York
+  workflow_dispatch:
+
+enable-openid-connect: true
+
+concurrency:
+  group: "build-${{ forgejo.ref }}"
+  cancel-in-progress: true
+
+env:
+  FEDORA_VERSION: 44
+  APP: fedora-bootc
+
+jobs:
+  build:
+    runs-on: fedora-45-host
+    steps:
+      - name: Set vars
+        id: vars
+        run: |
+          ts="$(date +'%Y%m%d%H%M')"
+          repo="${FORGEJO_REPOSITORY,,}"
+          echo "tstamp=${ts}" >> $FORGEJO_OUTPUT
+          echo "repo=${repo}" >> $FORGEJO_OUTPUT
+          if [ "$FORGEJO_REF_NAME" = "main" ]; then
+            echo "tag=${FEDORA_VERSION}" >> $FORGEJO_OUTPUT
+          else
+            echo "tag=${FEDORA_VERSION}-${FORGEJO_REF_NAME//\//-}" >> $FORGEJO_OUTPUT
+          fi
+
+      - name: Checkout
+        uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Pull latest upstream
+        working-directory: fedora42
+        run: |
+          just pull base
+
+      - name: Build image
+        run: |
+          set -eu
+
+          tag="${FEDORA_VERSION}-${FORGEJO_REF_NAME//\//-}"
+
+          podman build . \
+            --pull=newer \
+            -f Containerfile \
+            --build-arg fedora_version=${ FEDORA_VERSION } \
+            -t "${APP}:${{steps.vars.outputs.tag}}" \
+            --label "org.opencontainers.image.source=${FORGEJO_SERVER_URL}/${FORGEJO_REPOSITORY}"
+            
+          podman images --format '{{.Repository}}:{{.Tag}} {{.Size}}'
+
+      - name: Fetch JWT
+        id: jwt
+        run: |
+          set -eux -o pipefail
+          set +x
+          aud="u:1:9efa8007-040c-4a91-8f8e-25a1cd71cd6d"
+          jwt=$(curl --fail \
+            -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${aud}" | jq -r ".value")
+          echo "::add-mask::${jwt}"
+          set -x
+          echo "jwt=${jwt}" >> $FORGEJO_OUTPUT
+
+      - name: Podman login
+        run: |
+          printf '%s' "${{ steps.jwt.outputs.jwt }}" \
+            | podman login -u "jwt" --password-stdin "${FORGEJO_SERVER_URL}"
+
+      - name: Push image
+        if: contains(fromJSON('["push", "schedule"]'), forgejo.event_name)
+        run: |
+          set -eu
+
+          registry="${FORGEJO_SERVER_URL#https://}"
+          image="$registry/$app"
+          tag=${{steps.vars.outputs.tag}}
+
+          podman tag "$APP:$tag" "$image:$tag" "$image:$tag-${{ steps.vars.outputs.tstamp }}"
+          podman push "$image:$tag"
+          podman push "$image:$tag-${{ steps.vars.outputs.tstamp }}"
+
+          if [ "$FORGEJO_REF_NAME" = "main" ]; then
+            podman tag "$APP:$tag" "$image:latest"
+            podman push "$image:latest"
+          fi
