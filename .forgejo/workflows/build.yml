@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FEDORA_VERSION: 44
+  FEDORA_VERSION: 45
   APP: fedora-bootc
 
 jobs:
@@ -47,7 +47,7 @@ jobs:
       - name: Pull latest upstream
         working-directory: fedora42
         run: |
-          just pull base
+          podman pull "quay.io/fedora/fedora-bootc:${FEDORA_VERSION}"
 
       - name: Build image
         run: |
