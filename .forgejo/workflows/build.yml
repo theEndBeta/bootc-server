@@ -48,7 +48,7 @@ jobs:
       - name: Build image
         working-directory: fedora42
         run: |
-          set -eu
+          set -eux
 
           tag="${{ steps.vars.outputs.tag }}"
           echo "${APP}"
