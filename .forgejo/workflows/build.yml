@@ -30,9 +30,7 @@ jobs:
       - name: Set vars
         id: vars
         run: |
-          ts="$(date +'%Y%m%d%H%M')"
           repo="${FORGEJO_REPOSITORY,,}"
-          echo "tstamp=${ts}" >> $FORGEJO_OUTPUT
           echo "repo=${repo}" >> $FORGEJO_OUTPUT
           if [ "$FORGEJO_REF_NAME" = "main" ]; then
             echo "tag=${FEDORA_VERSION}" >> $FORGEJO_OUTPUT
@@ -52,15 +50,13 @@ jobs:
         run: |
           set -eu
 
-          tag="${FEDORA_VERSION}-${FORGEJO_REF_NAME//\//-}"
-
-          printf '%s' '${{ steps.vars.outputs.tag }}' \
+          tag=${{ steps.vars.outputs.tag }}
 
           podman build . \
             --pull=newer \
             -f Containerfile \
             --build-arg fedora_version=${ FEDORA_VERSION } \
-            -t ${APP}:${{ steps.vars.outputs.tag }} \
+            -t ${APP}:${tag} \
             --label "org.opencontainers.image.source=${FORGEJO_SERVER_URL}/${FORGEJO_REPOSITORY}"
             
           podman images --format '{{.Repository}}:{{.Tag}} {{.Size}}'
@@ -90,10 +86,11 @@ jobs:
           registry="${FORGEJO_SERVER_URL#https://}"
           image="$registry/$app"
           tag=${{ steps.vars.outputs.tag }}
+          ts="$(date +'%Y%m%d%H%M')"
 
-          podman tag "$APP:$tag" "$image:$tag" $image:$tag-${{ steps.vars.outputs.tstamp }}
+          podman tag "$APP:$tag" "$image:$tag" "$image:$tag-${ts}"
           podman push "$image:$tag"
-          podman push $image:$tag-${{ steps.vars.outputs.tstamp }}
+          podman push "$image:$tag-${ts}"
 
           if [ "$FORGEJO_REF_NAME" = "main" ]; then
             podman tag "$APP:$tag" "$image:latest"
