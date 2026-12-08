@@ -1,11 +1,18 @@
 mod bc '../bootc.justfile'
 
-_name := "f43"
+[private]
+_name := "f44"
+[private]
 _repo := "quay.io/theendbeta"
+[private]
 _repo_local := "localhost:5000"
+[private]
 _tag := "fedora-bootc"
-_base_version := "43"
+[private]
+_base_version := "44"
+[private]
 _version := _base_version + "-" + `date +'%Y%m%d%H%M'`
+[private]
 _v_latest := _base_version + "-latest"
 
 [private]
@@ -23,9 +30,9 @@ build version=_version repo=_repo tag=_tag:
     -t "{{ repo }}/{{ tag }}:{{ version }}" \
     -t "{{ repo }}/{{ tag }}:{{ _v_latest }}"
 
-# Build image tags 
+# Build image tags
 [group("container")]
-build-local  version=_v_latest tag=_tag:
+build-local version=_v_latest tag=_tag:
   podman build . --pull=newer -f Containerfile \
     --build-arg fedora_version={{ _base_version }} \
     -t "{{ _repo_local }}/{{ tag }}:{{ version }}"
@@ -46,8 +53,8 @@ build-push-local version=_v_latest repo=_repo_local tag=_tag:
   just build-local "{{ version }}"
   just push-local "{{ version }}"
 
-[group("container")]
 [group("cloud")]
+[group("container")]
 build-push-cloud version=_version repo=_repo tag=_tag:
   just build {{ version }} {{ repo }} {{ tag }}
   just push {{ version }} {{ repo }} {{ tag }}
@@ -81,8 +88,8 @@ run-it version=_v_latest name=_name tag=_tag repo=_repo:
 run-it-local version=_v_latest name=_name tag=_tag repo=_repo_local:
   just bc::_run-it {{ version }} {{ name }} {{ tag }} {{ repo }}
 
-[private]
 [group("disk-image")]
+[private]
 _gen-image repo tag version size:
   mkdir -p ./image
   truncate -s {{ size }} "image/{{ _name }}.{{ version }}.raw"
