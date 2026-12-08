@@ -12,6 +12,15 @@ on:
     - cron: "10 23 * * *"
       timezone: America/New_York
   workflow_dispatch:
+    inputs:
+      push-larkspur:
+        required: true
+        default: false
+        type: boolean
+      push-quay:
+        required: true
+        default: false
+        type: boolean
 
 enable-openid-connect: true
 
@@ -30,8 +39,6 @@ jobs:
       - name: Set vars
         id: vars
         run: |
-          repo="${FORGEJO_REPOSITORY,,}"
-          echo "repo=${repo}" >> $FORGEJO_OUTPUT
           if [ "$FORGEJO_REF_NAME" = "main" ]; then
             echo "tag=${FEDORA_VERSION}" >> $FORGEJO_OUTPUT
           else
@@ -51,10 +58,6 @@ jobs:
           set -eux
 
           tag="${{ steps.vars.outputs.tag }}"
-          echo "${APP}"
-          echo "${{env.APP}}"
-          echo "${tag}"
-          echo "${{steps.vars.outputs.tag}}"
 
           podman build . \
             --pull=newer \
@@ -77,27 +80,22 @@ jobs:
           set -x
           echo "jwt=${jwt}" >> $FORGEJO_OUTPUT
 
-      - name: Podman login
+      - name: Podman login - local forge
+        if: forgejo.event_name != "workflow_dispatch" || inputs.push-larkspur == "true"
         run: |
           printf '%s' "${{ steps.jwt.outputs.jwt }}" \
             | podman login -u "jwt" --password-stdin "${FORGEJO_SERVER_URL}"
 
-      - name: Push image
-        working-directory: fedora42
-        if: contains(fromJSON('["push", "schedule"]'), forgejo.event_name)
+      - name: Podman login - quay.io
+        if: forgejo.event_name != "workflow_dispatch" || inputs.push-larkspur == "false"
         run: |
-          set -eu
+          printf '%s' "${{ secrets.QUAY_TOKEN }}" \
+            | podman login "${{ vars.QUAY_LOGIN_SERVER }}" --username "${{ vars.QUAY_USER }}" --password-stdin
 
-          registry="${FORGEJO_SERVER_URL#https://}"
-          image="$registry/${FORGEJO_REPOSITORY_OWNER,,}/$APP"
-          tag=${{ steps.vars.outputs.tag }}
-          ts="$(date +'%Y%m%d%H%M')"
-
-          podman tag "$APP:$tag" "$image:$tag" "$image:$tag-${ts}"
-          podman push "$image:$tag"
-          podman push "$image:$tag-${ts}"
-
-          if [ "$FORGEJO_REF_NAME" = "main" ]; then
-            podman tag "$APP:$tag" "$image:latest"
-            podman push "$image:latest"
-          fi
+      - name: Push image
+        working-directory: ./scripts/workflows
+        env:
+          TAG: ${{ steps.vars.outputs.tag }}
+          PUSH_LARKSPUR: ${{ inputs.push-larkspur }}
+          PUSH_QUAY: ${{ inputs.push-quay }}
+        run: ./push.sh
