@@ -59,7 +59,7 @@ jobs:
           podman build . \
             --pull=newer \
             -f Containerfile \
-            --build-arg fedora_version=${ FEDORA_VERSION } \
+            --build-arg "fedora_version=${ FEDORA_VERSION }" \
             -t "${APP}:${tag}" \
             --label "org.opencontainers.image.source=${FORGEJO_SERVER_URL}/${FORGEJO_REPOSITORY}"
             
