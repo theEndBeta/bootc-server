@@ -81,13 +81,13 @@ jobs:
           echo "jwt=${jwt}" >> $FORGEJO_OUTPUT
 
       - name: Podman login - local forge
-        if: forgejo.event_name != "workflow_dispatch" || inputs.push-larkspur == "true"
+        if: forgejo.event_name != 'workflow_dispatch' || inputs.push-larkspur == 'true'
         run: |
           printf '%s' "${{ steps.jwt.outputs.jwt }}" \
             | podman login -u "jwt" --password-stdin "${FORGEJO_SERVER_URL}"
 
       - name: Podman login - quay.io
-        if: forgejo.event_name != "workflow_dispatch" || inputs.push-larkspur == "false"
+        if: forgejo.event_name != 'workflow_dispatch' || inputs.push-larkspur == 'false'
         run: |
           printf '%s' "${{ secrets.QUAY_TOKEN }}" \
             | podman login "${{ vars.QUAY_LOGIN_SERVER }}" --username "${{ vars.QUAY_USER }}" --password-stdin
