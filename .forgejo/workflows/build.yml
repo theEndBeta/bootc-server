@@ -2,12 +2,11 @@ name: Build and push image
 on:
   push:
     branches: ["main"]
-    paths:
-      - ../../fedora42/Containerfile
-      - ../../fedora42/system/*
-      - ../../fedora42/systemd/*
-      - ../../fedora42/scripts/*
-      - ../../fedora42/pkgs/*
+    paths-ignore:
+      - centos10/*
+      - mise.*
+      - .pre-commit-config.yaml
+      - bootc.justfile
     tags: ["v*"]
   schedule:
     - cron: "10 23 * * *"
