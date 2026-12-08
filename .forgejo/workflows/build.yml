@@ -89,7 +89,7 @@ jobs:
           set -eu
 
           registry="${FORGEJO_SERVER_URL#https://}"
-          image="$registry/$APP"
+          image="$registry/$FORGEJO_REPOSITORY_OWNER/$APP"
           tag=${{ steps.vars.outputs.tag }}
           ts="$(date +'%Y%m%d%H%M')"
 
