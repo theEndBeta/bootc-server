@@ -23,6 +23,7 @@ on:
         type: boolean
 
 enable-openid-connect: true
+enable-email-notifications: true
 
 concurrency:
   group: "build-${{ forgejo.ref }}"
