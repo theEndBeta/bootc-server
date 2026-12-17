@@ -54,7 +54,7 @@ jobs:
           podman pull "quay.io/fedora/fedora-bootc:${FEDORA_VERSION}"
 
       - name: Build image
-        working-directory: fedora42
+        working-directory: fedora
         run: |
           set -eux
 
