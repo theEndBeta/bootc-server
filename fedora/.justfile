@@ -1,7 +1,7 @@
 mod bc '../bootc.justfile'
 
 [private]
-_name := "f44"
+_name := "f45"
 [private]
 _repo := "quay.io/theendbeta"
 [private]
@@ -9,7 +9,7 @@ _repo_local := "localhost:5000"
 [private]
 _tag := "fedora-bootc"
 [private]
-_base_version := "44"
+_base_version := "45"
 [private]
 _version := _base_version + "-" + `date +'%Y%m%d%H%M'`
 [private]
