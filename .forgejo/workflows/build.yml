@@ -94,9 +94,8 @@ jobs:
             | podman login "${{ vars.QUAY_LOGIN_SERVER }}" --username "${{ vars.QUAY_USER }}" --password-stdin
 
       - name: Push image
-        working-directory: ./scripts/workflows
         env:
           TAG: ${{ steps.vars.outputs.tag }}
           PUSH_LARKSPUR: ${{ inputs.push-larkspur }}
           PUSH_QUAY: ${{ inputs.push-quay }}
-        run: ./push.sh
+        run: ./util/workflows/push.sh
