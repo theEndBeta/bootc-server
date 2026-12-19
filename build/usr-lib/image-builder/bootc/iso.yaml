@@ -1,0 +1,10 @@
+label: "Fedora-bootc-Installer"
+kernel_args:
+  # - inst.graphical
+  - inst.text
+grub2:
+  timeout: 5
+  entries:
+    - name: "Install Fedora (bootc)"
+      linux: \${kernelpath} \${root}
+      initrd: \${initrdpath}

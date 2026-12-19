@@ -1,0 +1,2 @@
+[customizations.installer.modules]
+disable = ["org.fedoraproject.Anaconda.Modules.Users"]

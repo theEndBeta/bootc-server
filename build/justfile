@@ -1,0 +1,39 @@
+build_version := "rawhide"
+build_ref := "forge.larkspur.casa/theendbeta/fedora-bootc-build:" + build_version
+payload_ref := "forge.larkspur.casa/theendbeta/fedora-bootc-repart:45-latest"
+output_dir := "bootc-iso"
+iso_name := "bootc-installer-" + build_version
+
+[private]
+default:
+  @just --list
+
+# Pre-pull the payload (embedded image) into root container storage
+pull-payload:
+  sudo podman pull "{{ payload_ref }}"
+
+# Build the image
+build-image:
+  sudo podman build \
+    -t "{{ build_ref }}" \
+    -f Containerfile
+
+# Build a live iso from the build image, embedding the image to be installed
+build-iso:
+  sudo image-builder build generic-iso \
+    --bootc-ref "{{ build_ref }}" \
+    --bootc-default-fs ext4 \
+    --bootc-installer-payload-ref "{{ payload_ref }}" \
+    --output-name "{{ iso_name }}" \
+    --output-dir "{{ output_dir }}" \
+    --verbose
+
+# Set the ownership of the iso output directory to the current user
+chown-iso:
+  sudo chown -R "$UID:$UID" {{ output_dir }}
+
+# Metarecipe for all build steps
+build:
+  just build-image
+  just pull-payload
+  just build-iso
