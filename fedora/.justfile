@@ -3,11 +3,13 @@ mod bc '../bootc.justfile'
 [private]
 _name := "f45"
 [private]
-_repo := "quay.io/theendbeta"
+_repo := "forge.larkspur.casa/theendbeta"
 [private]
 _repo_local := "localhost:5000"
 [private]
-_tag := "fedora-bootc"
+_tag := "fedora-bootc-repart"
+[private]
+_tag_iso := "fedora-bootc-iso"
 [private]
 _base_version := "45"
 [private]
@@ -25,7 +27,7 @@ pull-base:
 
 [group("container")]
 build version=_version repo=_repo tag=_tag:
-  podman build . --pull=newer -f Containerfile \
+  podman build . --pull=newer -f Containerfile --target main \
     --build-arg fedora_version={{ _base_version }} \
     -t "{{ repo }}/{{ tag }}:{{ version }}" \
     -t "{{ repo }}/{{ tag }}:{{ _v_latest }}"
@@ -33,7 +35,7 @@ build version=_version repo=_repo tag=_tag:
 # Build image tags
 [group("container")]
 build-local version=_v_latest tag=_tag:
-  podman build . --pull=newer -f Containerfile \
+  podman build . --pull=newer -f Containerfile --target main \
     --build-arg fedora_version={{ _base_version }} \
     -t "{{ _repo_local }}/{{ tag }}:{{ version }}"
 
