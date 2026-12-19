@@ -1,0 +1,8 @@
+[Unit]
+Description=Data partition
+
+[Mount]
+What=/dev/disk/by-partlabel/data
+Where=/var/data
+Type=btrfs
+Options=subvol=@data,compress=zstd,noatime,nofail

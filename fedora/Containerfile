@@ -1,5 +1,5 @@
 ARG fedora_version
-FROM quay.io/fedora/fedora-bootc:${fedora_version}
+FROM quay.io/fedora/fedora-bootc:${fedora_version} as main
 
 # Packages
 COPY --chmod=0770 ./pkgs/repos.sh /usr/local/share/bootc/repos.sh
@@ -30,7 +30,16 @@ COPY --chmod=0644 ./system/sshd_config_99-systemd-userdbd.conf /etc/ssh/sshd_con
 
 # Firewall zone and service
 COPY --chmod=0644 ./system/usr-lib-firewalld/zones/BootcServer.xml /usr/lib/firewalld/zones/BootcServer.xml
-COPY --chmod=0644 ./systemd/ /usr/lib/systemd/system/
+COPY --chmod=0644 ./systemd/system/ /usr/lib/systemd/system/
+
+COPY --chmod=0644 <<"EOT" /usr/local/lib/bootc/install/50-image.toml
+[install.filesystem.root]
+type = "btrfs"
+
+[install]
+discoverable-partitions = true
+EOT
+
 
 # Set up user namespace sub{u,g}id
 COPY --chmod=0755 ./scripts/user-conf /tmp/user-conf
@@ -43,10 +52,19 @@ RUN chmod 0644 ${userdb_dir}/vesu.user ${userdb_dir}/vesu.group \
     && chmod 0600 ${userdb_dir}/vesu.user-privileged
 
 # systemd
-RUN systemctl enable cockpit.socket tailscaled.service bootc-fetch-apply-updates.timer \
-  firewalld-set-zone.service firstboot-setup.service \
-  podman.service podman-clean-transient.service podman.socket podman-auto-update.timer \
-  snapper-cleanup.timer snapper-timeline.timer
+RUN systemctl enable \
+  cockpit.socket \
+  tailscaled.service \
+  bootc-fetch-apply-updates.timer \
+  firewalld-set-zone.service \
+  firstboot-setup.service \
+  podman.service \
+  podman-clean-transient.service \
+  podman.socket \
+  podman-auto-update.timer \
+  snapper-cleanup.timer \
+  snapper-timeline.timer \
+  var-data.automount
 
 RUN rm /var/{log,cache,lib}/* -rf
 
