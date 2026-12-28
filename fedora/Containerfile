@@ -42,8 +42,7 @@ EOT
 
 
 # Set up user namespace sub{u,g}id
-COPY --chmod=0755 ./scripts/user-conf /tmp/user-conf
-RUN /tmp/user-conf && rm /tmp/user-conf
+COPY --chmod=0644 ./system/etc/* /etc/
 
 ARG userdb_dir=/etc/userdb
 RUN mkdir -p ${userdb_dir} && restorecon -rv /run/userdb

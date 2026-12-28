@@ -21,6 +21,11 @@ _v_latest := _base_version + "-latest"
 default:
   just --list
 
+# Regenerate /etc/subuid and /etc/subgid
+[group("util")]
+regen-subids:
+  ./util/regenerate-subids.sh
+
 [group("container")]
 pull-base:
   podman pull quay.io/fedora/fedora-bootc:{{ _base_version }}
