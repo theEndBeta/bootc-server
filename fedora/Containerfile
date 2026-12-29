@@ -32,6 +32,7 @@ COPY --chmod=0644 ./system/user-tmpfiles.d/* /usr/share/user-tmpfiles.d/
 # Firewall zone and service
 COPY --chmod=0644 ./system/usr-lib-firewalld/zones/BootcServer.xml /usr/lib/firewalld/zones/BootcServer.xml
 COPY --chmod=0644 ./systemd/system/ /usr/lib/systemd/system/
+COPY --chmod=0644 ./usr-share/containers/containers.conf.d/*.conf /usr/share/containers/containers.conf.d/
 
 COPY --chmod=0644 <<"EOT" /usr/local/lib/bootc/install/50-image.toml
 [install.filesystem.root]
