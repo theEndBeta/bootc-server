@@ -27,6 +27,7 @@ COPY --chmod=0400 ./system/etc-doas.conf /etc/doas.conf
 COPY --chmod=0644 ./system/skel/ /etc/skel/
 COPY --chmod=0644 ./system/kargs_00-console.toml /usr/lib/bootc/kargs.d/00-console.toml
 COPY --chmod=0644 ./system/sshd_config_99-systemd-userdbd.conf /etc/ssh/sshd_config.d/99-systemd-userdbd.conf
+COPY --chmod=0644 ./system/user-tmpfiles.d/* /usr/share/user-tmpfiles.d/
 
 # Firewall zone and service
 COPY --chmod=0644 ./system/usr-lib-firewalld/zones/BootcServer.xml /usr/lib/firewalld/zones/BootcServer.xml
