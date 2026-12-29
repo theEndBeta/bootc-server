@@ -1,2 +1,5 @@
 [tools]
 pre-commit = "latest"
+
+[tools."cargo:forgejo-cli"]
+version = "0.7"
