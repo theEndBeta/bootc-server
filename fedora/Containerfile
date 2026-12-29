@@ -45,6 +45,8 @@ EOT
 # Set up user namespace sub{u,g}id
 COPY --chmod=0644 ./system/etc/* /etc/
 
+COPY --chmod=0754 --chown=1000:1000 \
+  ./scripts/vesu.justfile /usr/local/share/vesu/justfile
 ARG userdb_dir=/etc/userdb
 RUN mkdir -p ${userdb_dir} && restorecon -rv /run/userdb
 COPY ./userdb/ ${userdb_dir}/
