@@ -48,6 +48,7 @@ COPY --chmod=0644 ./system/etc/* /etc/
 
 COPY --chmod=0754 --chown=1000:1000 \
   ./scripts/vesu.justfile /usr/local/share/vesu/justfile
+
 ARG userdb_dir=/etc/userdb
 RUN mkdir -p ${userdb_dir} && restorecon -rv /run/userdb
 COPY ./userdb/ ${userdb_dir}/
@@ -61,13 +62,16 @@ RUN systemctl enable \
   bootc-fetch-apply-updates.timer \
   firewalld-set-zone.service \
   firstboot-setup.service \
-  podman.service \
-  podman-clean-transient.service \
-  podman.socket \
-  podman-auto-update.timer \
   snapper-cleanup.timer \
   snapper-timeline.timer \
   var-data.automount
+
+# enable podman for all users
+RUN systemctl --global enable \
+  podman.service \
+  podman-clean-transient.service \
+  podman.socket \
+  podman-auto-update.timer
 
 RUN rm /var/{log,cache,lib}/* -rf
 
