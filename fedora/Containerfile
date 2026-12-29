@@ -73,6 +73,10 @@ RUN systemctl --global enable \
   podman.socket \
   podman-auto-update.timer
 
+# https://github.com/bootc-dev/bootc/issues/2402#issuecomment-6467095337
+# should be fixed with bootc 1.18
+RUN systemctl mask boot.automount
+
 RUN rm /var/{log,cache,lib}/* -rf
 
 # CLEAN & CHECK
