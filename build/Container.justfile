@@ -1,4 +1,4 @@
-image := "containers-storage:forge.larkspur.casa/theendbeta/fedora-bootc-repart:45-latest"
+image := "containers-storage:forge.larkspur.casa/theendbeta/fedora-bootc:45"
 
 [private]
 default:

@@ -1,6 +1,6 @@
 build_version := "rawhide"
 build_ref := "forge.larkspur.casa/theendbeta/fedora-bootc-build:" + build_version
-payload_ref := "forge.larkspur.casa/theendbeta/fedora-bootc-repart:45-latest"
+payload_ref := "forge.larkspur.casa/theendbeta/fedora-bootc:45"
 output_dir := "bootc-iso"
 iso_name := "bootc-installer-" + build_version
 
